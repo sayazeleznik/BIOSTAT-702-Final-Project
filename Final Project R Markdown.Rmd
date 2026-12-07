@@ -12,22 +12,39 @@ knitr::opts_chunk$set(echo = FALSE)
 ## Study Overview / Introduction  
   
 ### 1.1 Background / Study Population  
+
+*This can be a single paragraph describing the research question and the background of the problem and the dataset. You can certainly use your article to help, but rewrite in your own words.*
   
 ### 1.2 Study Aims / Objectives  
 
+*[insert aims (this is in scientific terms, no math)] Repeat for however many aims you have. Each aim can have sub-aims, if you prefer.*
+
+
   
 ## Statistical Methods  
+
+*Every analysis step should refer back to an aim/objective.*
   
 ### 2.1 Descriptive Statistics  
+
+*In this section, include how you will describe your sample (e.g., Table 1, contingency tables, plots, ect.). You must include some type of descriptive statistics for all 3 variables you will be using. You may describe additional variables in the dataset if you wish.*
   
 ### 2.2 Analysis Plan for Aim 1  
+
+*Describe analysis methods specific to Aim 1. Repeat for however many aims you have.*
   
 ### 2.3 Assumptions  
+
+*List assumptions by aim or if they are the same regardless of aim (e.g. executing all of the same aims with a different sample or outcome variable). State if and how you plan on testing assumptions and what alternative strategies you will use (if any) should the assumptions not hold.*
   
 ### 2.4 Missing Data  
   
+*Describe how missing data arises and any a priori expectation of whether missingness is informative. Describe how missing data will be handled (you can always handle it in this class by removal of the observations with missingness and do not need to justify that choice).*
+
 
 ## Results  
+
+*Key findings should be presented with tables and/or figures and a brief interpretation of each. You can also include any numeric results that do not fit within a table or figure. Examples below. You may also organize this section by aim, to match what was done in the methods section.*
   
 ### 3.1 Table 1: Descriptive Statistics of the Sample 
 ```{r, echo = FALSE}
@@ -42,23 +59,45 @@ Interpretation of results from Table 1.
 Interpretation of results from Figure 1.  
   
 ### 3.3 Results from (Name of Statistical Test)  
-  
+*Results and interpretation of test(s) for this section. Repeat any/all of these sections as needed…*
+
   
 ## Discussion  
   
-### 4.1 Main Takeaways  
+### 4.1 Main Takeaways 
+
+*Short summary of the results section / any implications you want to highlight.*
   
 ### 4.2 Limitations  
+
+*List any design and analysis limitations. (At least one required)*
   
 ### Future Research Directions  
+
+*How do you think these research questions could be expanded or answered better in future research endeavours, either using this same data or opportunities in collecting new samples?*
   
 ### 4.4 Collaboration Questions  
+
+*If you had access to your collaborators (e.g., non-statistician clinical researchers) while completing this project, what question(s) would you want to ask them to help you fully understand the study and adequately answer the study questions? (At least one required)*
   
 ### Project Reflection  
+
+*Write a short paragraph reflecting on your experience completing the final project. Consider addressing some of the following: What concepts from the course were most helpful in completing the analysis? How did the pieces of the course come together for you in this project? What aspects of the project were most
+challenging and how did you overcome them? If you had more time or resources, what would you do differently? How has this project influenced your understanding of simple categorical variable regression analysis and its application in real-world research? There are no right or wrong answers here; this is meant to be a personal reflection.*
   
 
 ## Appendix 
+
+*This section is optional, if there are any more results you want to include here that may be secondary to what you included in the results section. You can also add any more detailed methods that would be suitable for a statistical audience but not a clinical audience.*
   
   
 ## References & AI Disclosure Statement  
+
+*Please cite your reference article and any other references you used to complete this report / analysis, if
+relevant.
+Additionally, you must clearly disclose any use of Artificial Intelligence (AI) tools in completing this
+project. Failure to provide this disclosure may result in a grade penalty. Your submission should include:
+- Type of AI Tool Used (e.g., ChatGPT, image generator, code assistant).
+- Brief Description of How It Was Used (one to two sentences explaining its role in your work).
+Please state that you used no AI if that is the case.*
   
