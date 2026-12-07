@@ -2,15 +2,35 @@
 title: "Analysis Report"
 author: "Saya Zeleznik (sz376)"
 date: "2026-12-07"
-output: html_document
+output: word_document
 ---
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE)
+
+library(dplyr)
+library(tidyverse)
 ```
 
 ## Study Overview / Introduction  
   
+From Questionaire:
+- GENFRIONE_W154: Is your close friend the same gender as you? Yes/no
+- TRANSGEND2MOD_W154: Do you personally know anyone who is transgender? Yes/no
+- TRANSGEND12_W154: Do you personally know anyone who does not identify as a man or a woman? Yes/no
+- DIFF1_d_W154: How do you tihnk men and women compare when it comes to how they express their feelings? (basically similar/basically different)
+- DIFF2_d_W154: Thinking specifically about the differences between men and women when it comes to how they express their feelings, what do you think these differences are based on? (biological differences/different expectations society has)
+- F_PARTY_FINAL: Is this true when controlling for political party? 
+
+Binary predictor: Close friend gender (same vs. different)  
+
+Binary outcome: How you think about the differences in how men and women express their feelings (biological vs. societal)
+
+Adjustment variable: political party (republican, democrat, independent, something else, refused)
+
+Research question: Is the gender of a close friend (same gender vs. different gender) independent of whether an individual attributes differences in emotional expression between men and women to biological differences or societal expectations? Does this relationship still hold after controlling for political party? Does this relationship differ by political party? 
+
+
 ### 1.1 Background / Study Population  
 
 *This can be a single paragraph describing the research question and the background of the problem and the dataset. You can certainly use your article to help, but rewrite in your own words.*
@@ -24,6 +44,19 @@ knitr::opts_chunk$set(echo = FALSE)
 ## Statistical Methods  
 
 *Every analysis step should refer back to an aim/objective.*
+
+```{r}
+raw_data <- read.csv("ATP W154.csv")
+
+small_data <- raw_data |> 
+  select(GENFRIONE_W154, 
+         DIFF2_d_W154, 
+         F_PARTY_FINAL) |> 
+  na.omit()
+
+
+```
+
   
 ### 2.1 Descriptive Statistics  
 
@@ -41,6 +74,10 @@ knitr::opts_chunk$set(echo = FALSE)
   
 *Describe how missing data arises and any a priori expectation of whether missingness is informative. Describe how missing data will be handled (you can always handle it in this class by removal of the observations with missingness and do not need to justify that choice).*
 
+Missing data arises from... 
+removed NA rows. 
+Removed rows coded as 99 which means... 
+
 
 ## Results  
 
@@ -53,7 +90,7 @@ knitr::opts_chunk$set(echo = FALSE)
 Interpretation of results from Table 1.  
   
 ### 3.2 Figure 1: Title of Figure 1  
-```{r, echo = FALSe}
+```{r, echo = FALSE}
 ## Figure 1
 ```
 Interpretation of results from Figure 1.  
