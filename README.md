@@ -3,6 +3,7 @@
 The goal of this project is to use logistic regression and chi-square tests to determine the association between two binary variables, potentially controlling for / interacting with a third. 
 
 ## Data  
+Data is taken from Pew Research Center: https://www.pewresearch.org/dataset/american-trends-panel-wave-154/. 
 
 ## File Structure  
 This repository contains the following files:  
