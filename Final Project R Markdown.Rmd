@@ -9,62 +9,120 @@ output: word_document
 knitr::opts_chunk$set(echo = FALSE)
 
 library(dplyr)
+packageVersion("dplyr") ## 1.2.1
 library(tidyverse)
+packageVersion("tidyverse") ## 2.0.0
 ```
+## Reproducibility
+
+For this project, I used `r R.version.string`, version `r packageVersion("dplyr")` of the dplyr package, version `r packageVersion("tidyverse")` of the tidyverse package.
 
 ## Study Overview / Introduction  
   
-From Questionaire:
-- GENFRIONE_W154: Is your close friend the same gender as you? Yes/no
-- TRANSGEND2MOD_W154: Do you personally know anyone who is transgender? Yes/no
-- TRANSGEND12_W154: Do you personally know anyone who does not identify as a man or a woman? Yes/no
-- DIFF1_d_W154: How do you tihnk men and women compare when it comes to how they express their feelings? (basically similar/basically different)
+From Questionnaire:
+- F_AGECAT: Age category (18-29, 30-49, 50-64, 65+, refused)
 - DIFF2_d_W154: Thinking specifically about the differences between men and women when it comes to how they express their feelings, what do you think these differences are based on? (biological differences/different expectations society has)
-- F_PARTY_FINAL: Is this true when controlling for political party? 
-
-Binary predictor: Close friend gender (same vs. different)  
-
-Binary outcome: How you think about the differences in how men and women express their feelings (biological vs. societal)
-
-Adjustment variable: political party (republican, democrat, independent, something else, refused)
-
-Research question: Is the gender of a close friend (same gender vs. different gender) independent of whether an individual attributes differences in emotional expression between men and women to biological differences or societal expectations? Does this relationship still hold after controlling for political party? Does this relationship differ by political party? 
+- F_PARTYLN_FINAL: Is this true when controlling for political party? 
 
 
 ### 1.1 Background / Study Population  
 
 *This can be a single paragraph describing the research question and the background of the problem and the dataset. You can certainly use your article to help, but rewrite in your own words.*
+
+*Background*: This survey was conducted between September 3rd and 15th, 2024, focusing on how men fared relative to women in various aspects of life. This article highlights that the majority of Americans believe that men and women are fundamentally different in many ways, but have no consensus on whether society or biology drives these differences. We see that women and Democrats tend to point to **societal expectations** as the main reason for these differences, while men and Republicans generally cite **biological differences** between genders as the reason. This leads to the question-- do these differences still hold after controlling for age?   
+   
+*Binary predictor*: Political party (Republican vs. Democrat)  
+  
+*Binary outcome*: How you think about the differences in how men and women express their feelings (biological vs. societal)  
+  
+*Adjustment variable*: Age (adult vs. teen)  
+  
+*Research question*: Is political party (Republican vs. Democrat) independent of whether or not a person believes that men and women express their feelings differently? Does this relationship still hold after controlling for age?  
   
 ### 1.2 Study Aims / Objectives  
-
+  
 *[insert aims (this is in scientific terms, no math)] Repeat for however many aims you have. Each aim can have sub-aims, if you prefer.*
 
+*Aim 1*: To corroborate the findings of the Pew Research Article, Wave 154: How Americans See Men and Masculinity$^1$. The article found the women and Democrats tend to believe that **societal expectations** of men and women drive the differences between men and women, while men and Republicans largely cite **biological differences** between the genders as the reason.  From the article, we see that age is reponsible for differing feelings towards the presented topics. For example, younger men and women (under the age of 30) are less likely than their older counterparts to rate themselves as highly masculing or highly feminine. Additionally, men and women under 30 are more likely than their older counterparts to say that it is acceptable for men to put a lot of effort into their style or fashion choices$^1$. These differences may reflect changing perceptions of the differences between men and women. Therefore, in this study, we will examine whether this correlation between political party and the reasons for men and women expressing their feelings differently is true after controlling for age. 
 
+*Aim 2*: Is this true when group Gen Z and Millenials (Gen Y) together? And then Gen X and Baby Boomers together? 
   
 ## Statistical Methods  
 
 *Every analysis step should refer back to an aim/objective.*
 
+In order to analyze the data effectively, I will remove invalid data points, including missing data and individuals who refused to respond. From the provided CodeBook, those who "Refused" to report age are coded as 99; those who "Don't know/Refused/Web blank" to the question "Thinking psecifically about the differences between men and women when it comes to how they express their feelings, what do you think these differences are based on?" are coded as 99; and those who "Refused" to report political party are coded as 99$^2$.  
+  
+Creating a binary variable to control for age, I grouped ages 18-29 together ("GEN_Z"), and ages 30-49, 50-64 and 65+ (GEN_YXBOOMER), removing those who refused the study. This way, the group "GEN_Z" contains all individuals who belonged to Generation Z in the year 2024, and the second group "GEN_YXBOOMER" contains the majority of individuals who belong to Generation Y, Generation X, and Baby Boomers. This will help define whether the differences, if any, when controlling for age track with the age ranges discussed in the article. These calculations were made using McCrindle's generational age ranges for the year 2024$^3$.  
+  
 ```{r}
+## Reading in data
 raw_data <- read.csv("ATP W154.csv")
 
+table(raw_data$F_AGECAT, useNA = "always")
+table(raw_data$DIFF2_d_W154, useNA = "always")
+table(raw_data$F_PARTYLN_FINAL, useNA = "always")
+
+## Cleaning data
 small_data <- raw_data |> 
-  select(GENFRIONE_W154, 
+  ## Selecting desired variables 
+  select(F_AGECAT, 
          DIFF2_d_W154, 
-         F_PARTY_FINAL) |> 
-  na.omit()
-
-
+         F_PARTYLN_FINAL) |> 
+  ## Removing NA values
+  na.omit() |> 
+  ## Removing values coded as 99
+  filter(
+    !F_AGECAT == 99,
+    !DIFF2_d_W154 == 99,
+    !F_PARTYLN_FINAL == 99
+  ) |> 
+  ## Rename variables
+  mutate(
+    ## Political party
+    party = factor(
+      F_PARTYLN_FINAL,
+      levels = c(2, 1),
+      labels = c("Democrat", "Republican")
+    ),
+    
+    ## Gender beliefs
+    belief = factor(
+      DIFF2_d_W154,
+      levels = c(2, 1),
+      labels = c("Societal", "Biological")
+    ),
+    
+    ## Age
+    age = factor(
+      F_AGECAT,
+      levels = c(1, 2, 3, 4),
+      labels = c("18-29", "30-49", "50-64", "65+")
+    )
+  ) 
 ```
 
   
 ### 2.1 Descriptive Statistics  
 
 *In this section, include how you will describe your sample (e.g., Table 1, contingency tables, plots, ect.). You must include some type of descriptive statistics for all 3 variables you will be using. You may describe additional variables in the dataset if you wish.*
+
+I will describe my sample using a Table 1 to show the distributions of age, political party, and beliefs of gender differences. Additionally, I will provide histograms of the distribution of each of the variables. 
+
+```{r}
+## Table 1
+```
+
+```{r}
+## Histogram
+```
+
   
 ### 2.2 Analysis Plan for Aim 1  
 
 *Describe analysis methods specific to Aim 1. Repeat for however many aims you have.*
+
+*Aim 1*: 
   
 ### 2.3 Assumptions  
 
@@ -74,10 +132,11 @@ small_data <- raw_data |>
   
 *Describe how missing data arises and any a priori expectation of whether missingness is informative. Describe how missing data will be handled (you can always handle it in this class by removal of the observations with missingness and do not need to justify that choice).*
 
-Missing data arises from... 
-removed NA rows. 
-Removed rows coded as 99 which means... 
+Removed NA values: Missing data coded as NA arises from web blanks in the survey for the age and political party category. For the DIFF2_d_W154 responses, participants were only asked this question if they indicated that men and women were basically different in at least one of the five areas covered by the preceding question (DIFF1A-E). Consequently, some missing values represent people who were not asked this question to begin with. These rows were removed before analysis.  
 
+Removed values coded as 99: From the provided CodeBook, those who "Refused" to report age are coded as 99; those who "Don't know/Refused/Web blank" to the question "Thinking specifically about the differences between men and women when it comes to how they express their feelings, what do you think these differences are based on?" are coded as 99; and those who "Refused" to report political party are coded as 99$^2$. 
+
+Is missingness informative? Can I make a graphic that shows a Table 1 for individuals who had at least 1 missing value, and compare it with the Table 1 previously? 
 
 ## Results  
 
@@ -129,6 +188,13 @@ challenging and how did you overcome them? If you had more time or resources, wh
   
   
 ## References & AI Disclosure Statement  
+
+1. *Pew Research Center, Wave 154: How Americans See Men and Masculinity*: https://www.pewresearch.org/social-trends/2024/10/17/how-americans-see-men-and-masculinity/.  
+
+2. Data dictionary
+  
+3. McCrindle's generational age ranges: https://mccrindle.com.au/article/topic/demographics/the-generations-defined/.
+
 
 *Please cite your reference article and any other references you used to complete this report / analysis, if
 relevant.
