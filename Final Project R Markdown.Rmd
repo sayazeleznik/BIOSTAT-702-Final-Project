@@ -5,17 +5,23 @@ date: "2026-12-07"
 output: word_document
 ---
 
-```{r setup, include=FALSE}
+```{r setup, include=FALSE, warning=FALSE, echo=FALSE}
 knitr::opts_chunk$set(echo = FALSE)
 
 library(dplyr)
 packageVersion("dplyr") ## 1.2.1
 library(tidyverse)
 packageVersion("tidyverse") ## 2.0.0
+library(gtsummary)
+packageVersion("gtsummary") ## 2.6.1
+library(ggplot2)
+packageVersion("ggplot2") ## 4.0.3
+library(patchwork)
+packageVersion("patchwork") ## 1.3.2
 ```
 ## Reproducibility
 
-For this project, I used `r R.version.string`, version `r packageVersion("dplyr")` of the dplyr package, version `r packageVersion("tidyverse")` of the tidyverse package.
+For this project, I used `r R.version.string`, version `r packageVersion("dplyr")` of the dplyr package, version `r packageVersion("tidyverse")` of the tidyverse package, version `r packageVersion("gtsummary")` of the gtsummary package, version `r packageVersion("ggplot2")` of the ggplot2 package, version `r packageVersion("patchwork")` of the patchwork package, 
 
 ## Study Overview / Introduction  
   
@@ -55,13 +61,13 @@ In order to analyze the data effectively, I will remove invalid data points, inc
   
 Creating a binary variable to control for age, I grouped ages 18-29 together ("GEN_Z"), and ages 30-49, 50-64 and 65+ (GEN_YXBOOMER), removing those who refused the study. This way, the group "GEN_Z" contains all individuals who belonged to Generation Z in the year 2024, and the second group "GEN_YXBOOMER" contains the majority of individuals who belong to Generation Y, Generation X, and Baby Boomers. This will help define whether the differences, if any, when controlling for age track with the age ranges discussed in the article. These calculations were made using McCrindle's generational age ranges for the year 2024$^3$.  
   
-```{r}
+```{r, echo=FALSE}
 ## Reading in data
 raw_data <- read.csv("ATP W154.csv")
-
-table(raw_data$F_AGECAT, useNA = "always")
-table(raw_data$DIFF2_d_W154, useNA = "always")
-table(raw_data$F_PARTYLN_FINAL, useNA = "always")
+ 
+# table(raw_data$F_AGECAT, useNA = "always")
+# table(raw_data$DIFF2_d_W154, useNA = "always")
+# table(raw_data$F_PARTYLN_FINAL, useNA = "always")
 
 ## Cleaning data
 small_data <- raw_data |> 
@@ -77,7 +83,7 @@ small_data <- raw_data |>
     !DIFF2_d_W154 == 99,
     !F_PARTYLN_FINAL == 99
   ) |> 
-  ## Rename variables
+  ## Rename & factor variables
   mutate(
     ## Political party
     party = factor(
@@ -109,12 +115,80 @@ small_data <- raw_data |>
 
 I will describe my sample using a Table 1 to show the distributions of age, political party, and beliefs of gender differences. Additionally, I will provide histograms of the distribution of each of the variables. 
 
-```{r}
+```{r, echo=FALSE}
 ## Table 1
+table_one <- small_data |> 
+  ## Selecting factored variables
+  select(age, party, belief) |> 
+  tbl_summary(
+    ## Formatting n (%)
+    statistic = all_categorical() ~ "{n} ({p}%)",
+    ## Labeling columns 
+    label = list(
+      age ~ "Age Category",
+      party ~ "Political Party",
+      belief ~ "Gender Difference Beliefs"
+    ), 
+    missing = "no"
+  ) |> 
+  ## Titles
+  modify_header(label ~ "**Characteristic**") |> 
+  modify_caption("Table 1. Descriptive Statistics of the Study Population")
+
+table_one
 ```
 
 ```{r}
-## Histogram
+## Age distribution
+p1 <- ggplot(small_data, aes(x = age)) + 
+  ## Fill color
+  geom_bar(fill = "#D81B60") + 
+  ## Rotate labels
+  guides(x = guide_axis(angle = 45)) + 
+  ## Labels
+  labs(
+    title = "Age Distribution",
+    x = "Age Category",
+    y = "Number of Respondents"
+  ) + 
+  theme_minimal()
+
+## Political party distribution
+p2 <- ggplot(small_data, aes(x = party)) + 
+  ## Fill color
+  geom_bar(fill = "#1E88E5") +
+  ## Rotate labels
+  guides(x = guide_axis(angle = 45)) + 
+  ## Labels
+  labs(
+    title = "Political Party",
+    x = "Political Party",
+    y = "Number of Respondents"
+  ) + 
+  theme_minimal()
+
+## Gender difference belief distribution
+p3 <- ggplot(small_data, aes(x = belief)) + 
+  ## Fill color
+  geom_bar(fill = "#FFC107") + 
+  ## Rotate labels
+  guides(x = guide_axis(angle = 45)) + 
+  ## Labels
+  labs(
+    title = "Beliefs About Gender Differences",
+    x = "Belief",
+    y = "Number of Respondents"
+  ) + 
+  theme_minimal()
+
+## Combine plots
+figure_one <- (p1 + p2 + p3) + 
+  plot_annotation(
+    title = "Figure 1. Response Distributions for Age, Political Party, and Gender Beliefs",
+    caption = "Color-blind friendly palette."
+  )
+
+figure_one
 ```
 
   
