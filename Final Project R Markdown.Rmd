@@ -163,16 +163,50 @@ Finally, because the data originate from a nationally representative survey, the
   
 *Describe how missing data arises and any a priori expectation of whether missingness is informative. Describe how missing data will be handled (you can always handle it in this class by removal of the observations with missingness and do not need to justify that choice).*
 
-
-
-Removed NA values: Missing data coded as NA arises from web blanks in the survey for the age and political party category. For the DIFF2_d_W154 responses, participants were only asked this question if they indicated that men and women were basically different in at least one of the five areas covered by the preceding question (DIFF1A-E). Consequently, some missing values represent people who were not asked this question to begin with. These rows were removed before analysis.  
-
-Removed values coded as 99: From the provided CodeBook, those who "Refused" to report age are coded as 99; those who "Don't know/Refused/Web blank" to the question "Thinking specifically about the differences between men and women when it comes to how they express their feelings, what do you think these differences are based on?" are coded as 99; and those who "Refused" to report political party are coded as 99$^2$.  
-
-Given that missing values in the outcome variable may reflect survey skip patterns, as respondents were only asked the follow-up question "" if they indicated that men and women were basically different in at least one of the preceding five areas (hobbies and personal interests, physical abilities, approach to parenting, how they express their feelings, the things they are good at in the workplace). Therefore, there my a priori expectation regarding informative missingness is that participants who do not believe men and women differ in one of the preceding five areas will not have a response for this question (coded as NA)$^4$.
+Missing observations arose from both survey nonresponse and questionnaire skip patterns. Reponses coded as NA represented missing or unrecorded responses, whereas responses coded as 00 represented refusals or blank responses, depending on the variable*.  
   
-To examine whether the missingness is informative, we can construct a Table 1 for individuals who have values for all three variables and a Table 1 for individuals who are missing at least one response to compare the differences, if any, in characteristics.  
+The outcome variable (DIFF2_d_W154) was administered conditionally; respondents were asked this follow-up question only if they indicated that men and women differed in at least one of the five areas addressed in the preceding question (DIFF1A-E). Consequently, some missing outcome values reflect structural missingness rather than refusal or nonresponse.  
   
+Respondents with missing or refused responses in any of the three study variables were exlucded from the primary analyses using complete-case analysis. To explore potential differences associated with missingness, the age, political party, and emotional expression gender belief distributions of resondents with complete and incomplete responses were compared descriptively.  
+  
+While these comparisons may identify differences in observed characteristics betwen respondents included and exlucded from the analysis, they cannot establish the underlying missing-data mechanism. In particular, the possibility of informative missingness resulting from the survey's conditional question structure should be considered when interpreting the findings. 
+
+*Removed values coded as 99: From the provided CodeBook, those who "Refused" to report age are coded as 99; those who "Don't know/Refused/Web blank" to the question "Thinking specifically about the differences between men and women when it comes to how they express their feelings, what do you think these differences are based on?" are coded as 99; and those who "Refused" to report political party are coded as 99$^2$. 
+
+*See Table 2.*
+
+## Results  
+
+*Key findings should be presented with tables and/or figures and a brief interpretation of each. You can also include any numeric results that do not fit within a table or figure. Examples below. You may also organize this section by aim, to match what was done in the methods section.*
+  
+### 3.1 Table 1: Descriptive Statistics of the Sample 
+```{r, echo=FALSE}
+## Table 1
+table_one <- small_data |> 
+  ## Selecting factored variables
+  select(age, party, belief) |> 
+  tbl_summary(
+    ## Formatting n (%)
+    statistic = all_categorical() ~ "{n} ({p}%)",
+    ## Labeling columns 
+    label = list(
+      age ~ "Age Category",
+      party ~ "Political Party",
+      belief ~ "Emotional Expression Difference Beliefs"
+    ), 
+    missing = "no"
+  ) |> 
+  ## Titles
+  modify_header(label ~ "**Characteristic**") |> 
+  modify_caption("Table 1. Descriptive Statistics of the Study Population")
+
+table_one
+```
+
+From Table 1, we see that a total of 2,041 participants provided responses. Of these, the age category "30-49" was most represented with 44% of the total survey population, and the age category "65+" was the least represented with 14% of the total survey population. We also see that 53% of respondents identified as democrat, and 47% identified as republican, with 57% believing that societal differences are responsible for the differences in how men and women express their feelings, and 43% believing that these differences are biological. 
+  
+### 3.2 Table 2: Descriptive Statistics of Population Missing & Refused Responses
+
 ```{r}
 ## Constructing missing data
 missing_data <- raw_data |> 
@@ -209,7 +243,7 @@ all_missing_table <- missing_data |>
                  "At least one response missing or refused")
     )
   ) |> 
-  select(all_missing, F_AGECAT, F_PARTYLN_FINAL) |> 
+  select(all_missing, F_AGECAT, F_PARTYLN_FINAL, DIFF2_d_W154) |> 
   tbl_summary(
     by = all_missing,
     statistic = all_categorical() ~ "{n} ({p}%)",
@@ -221,39 +255,9 @@ all_missing_table <- missing_data |>
 all_missing_table
 ```
 
-The mechanism of missingness cannot be established from these comparisons alone. 
+Interpretation of Table 2. 
 
-## Results  
-
-*Key findings should be presented with tables and/or figures and a brief interpretation of each. You can also include any numeric results that do not fit within a table or figure. Examples below. You may also organize this section by aim, to match what was done in the methods section.*
-  
-### 3.1 Table 1: Descriptive Statistics of the Sample 
-```{r, echo=FALSE}
-## Table 1
-table_one <- small_data |> 
-  ## Selecting factored variables
-  select(age, party, belief) |> 
-  tbl_summary(
-    ## Formatting n (%)
-    statistic = all_categorical() ~ "{n} ({p}%)",
-    ## Labeling columns 
-    label = list(
-      age ~ "Age Category",
-      party ~ "Political Party",
-      belief ~ "Emotional Expression Difference Beliefs"
-    ), 
-    missing = "no"
-  ) |> 
-  ## Titles
-  modify_header(label ~ "**Characteristic**") |> 
-  modify_caption("Table 1. Descriptive Statistics of the Study Population")
-
-table_one
-```
-
-From Table 1, we see that a total of 2,041 participants provided responses. Of these, the age category "30-49" was most represented with 44% of the total survey population, and the age category "65+" was the least represented with 14% of the total survey population. We also see that 53% of respondents identified as democrat, and 47% identified as republican, with 57% believing that societal differences are responsible for the differences in how men and women express their feelings, and 43% believing that these differences are biological. 
-  
-### 3.2 Figure 1: Title of Figure 1  
+### 3.3 Figure 1: Descriptive Statistics of the Sample   
 
 ```{r}
 ## Age distribution
@@ -337,11 +341,11 @@ age_party <- table(
 
 age_party
 ```
-
+### 3.4 Contingency Tables 
 
 
   
-### 3.3 Results from $X^2$-Test  
+### 3.5 Results from $X^2$-Test  
   
 *Results and interpretation of test(s) for this section. Repeat any/all of these sections as needed…*
 
@@ -360,9 +364,9 @@ chisq.test(party_belief)$expected
 
 The chi-square test indicated a statistically significant association between political party and beliefs about the underlying reasons for differences in how men and women express their feelings ($\chi^2$ = 112.04, p < 2.2e-16). We therefore reject the null hypothesis of independence and conclude that political party is associated with participants' beliefs.  
   
-### 3.4 Results from Logistic Regression  
+### 3.6 Results from Logistic Regression  
   
-```{r, warning=FALSE, echo=FALSE, results='hide'}
+```{r, warning=FALSE, message=FALSE, echo=FALSE, results='hide'}
 model1 <- glm(
   belief ~ party,
   data = small_data,
@@ -385,7 +389,7 @@ The 95% CI for the intercept is [0.41, 0.53], and the 95% CI for the interaction
 
 Logistic regression indicates a statistically significant 
   
-### 3.5 Results from Cochran-Manel-Haesel (CMH) Test  
+### 3.7 Results from Cochran-Manel-Haesel (CMH) Test  
   
 $H_0$: There is no association between political party and beliefs about gender differences after controlling for age.  
 $H_A$: There is an association between political party and beliefs about gender differences after controlling for age.  
@@ -408,7 +412,7 @@ cmh_test
   
 The Cochran-Mantel-Haenszel test identified a statistically significant association between political party and beliefs about gender differences (societal vs. biological) after stratifying by age (p < 2.2e-16). The estimated common odds ratio was 2.59 (95% CI: [2.159, 3.112]), indicating that Republicans had approximately 2.59 times the odds of attributing differences in how men and women express their feelings to biological factors compared with Democrats, after accounting for age. These findings suggest that the association between political party and respondents' beliefs persist across age categories.  This test, however, does not by itself establish that the association is identical for every age group. We will therefore conduct a Breslow-Day test.
   
-### 3.6 Results from the Breslow-Day Test 
+### 3.8 Results from the Breslow-Day Test 
   
 $H_0$: The odds ratios are equal across all age categories.  
 $H_A$: At least one age category has a different odds ratio.  
@@ -433,22 +437,35 @@ The Breslow-Day test did not identify statistically significant differences in t
 
 *Short summary of the results section / any implications you want to highlight.*
   
+The analysis identified a statistically significant association between political party affiliation (Democrat vs. Republican) and beliefs about the underlying reasons for differences in how men and women express their feelings. Republicans had approximately 2.63 times the odds of attributing these differences to biological factors when compared with Democrats. This association remained statistically significant after controlling for age, with an estimated common odds ratio of 2.59. Additionally, the Breslow-Day test did not identify evidence of heterogeneity in the odds ratios across age categories, suggesting that a common odds ratio is reasonable to report. Overall, these findings suggest that the association between political affiliation and beliefs about gender differences is not fully explained by age. 
+
 ### 4.2 Limitations  
 
 *List any design and analysis limitations. (At least one required)*
+
+Several limitations should be considered when interpreting these findings. First, the outcome variable was collected through a conditional follow-up question, meaning that only respondents who indicated differences between men and women in at least one of the five preceidng areas were eligible ot answer. As a result, the study population may not represent all respondents to the original survey, and the findings should be interpreted within the context of this selection process.  
+  
+Second, age was categorized into four broad groups, which may obscure variation in beliefs among individuals wihtin the same age category. Finally, the analyses used coneventional unweighted statistical procedures and did not explicitly account for the survey's complex design features. The estimates and statistical tests therefore may not fully reflect the nationally representative sampling structure of the Pew Research Center. 
   
 ### Future Research Directions  
 
-*How do you think these research questions could be expanded or answered better in future research endeavours, either using this same data or opportunities in collecting new samples?*
+*How do you think these research questions could be expanded or answered better in future research endeavours, either using this same data or opportunities in collecting new samples?*  
+  
+Future research could extend this analysis by examining whether political party is associated with beliefs about other dimensions of gender differences, including physical abilities, parenting,and workplace characteristics. Additionally, incorporating respondents' gender, educational attainment, and geographic region may provide further insight into demographic differences in these beliefs. Future analyses could also incorporate survey weights and statistical procedures adjusted to the survey design. 
   
 ### 4.4 Collaboration Questions  
 
-*If you had access to your collaborators (e.g., non-statistician clinical researchers) while completing this project, what question(s) would you want to ask them to help you fully understand the study and adequately answer the study questions? (At least one required)*
+*If you had access to your collaborators (e.g., non-statistician clinical researchers) while completing this project, what question(s) would you want to ask them to help you fully understand the study and adequately answer the study questions? (At least one required)*  
+  
+I would ask collaborators whether the distinction between biological differences and societal expectations adequatelycaptures the range of beliefs respondents may hold regarding differences between men and women in emotional expression. Additionally, I would want to clarify how the conditional administration of the follow-up question should influence and interpretation and generalizability of the findings, particularly when considering respondents who were ont eligible to answer the question.  
+  
   
 ### Project Reflection  
 
 *Write a short paragraph reflecting on your experience completing the final project. Consider addressing some of the following: What concepts from the course were most helpful in completing the analysis? How did the pieces of the course come together for you in this project? What aspects of the project were most
-challenging and how did you overcome them? If you had more time or resources, what would you do differently? How has this project influenced your understanding of simple categorical variable regression analysis and its application in real-world research? There are no right or wrong answers here; this is meant to be a personal reflection.*
+challenging and how did you overcome them? If you had more time or resources, what would you do differently? How has this project influenced your understanding of simple categorical variable regression analysis and its application in real-world research? There are no right or wrong answers here; this is meant to be a personal reflection.*  
+  
+
   
 
 ## Appendix 
