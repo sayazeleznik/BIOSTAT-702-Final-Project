@@ -18,10 +18,12 @@ library(ggplot2)
 packageVersion("ggplot2") ## 4.0.3
 library(patchwork)
 packageVersion("patchwork") ## 1.3.2
+library(DescTools)
+packageVersion("DescTools") ## 0.99.60
 ```
 ## Reproducibility
 
-For this project, I used `r R.version.string`, version `r packageVersion("dplyr")` of the dplyr package, version `r packageVersion("tidyverse")` of the tidyverse package, version `r packageVersion("gtsummary")` of the gtsummary package, version `r packageVersion("ggplot2")` of the ggplot2 package, version `r packageVersion("patchwork")` of the patchwork package, 
+For this project, I used `r R.version.string`, version `r packageVersion("dplyr")` of the dplyr package, version `r packageVersion("tidyverse")` of the tidyverse package, version `r packageVersion("gtsummary")` of the gtsummary package, version `r packageVersion("ggplot2")` of the ggplot2 package, version `r packageVersion("patchwork")` of the patchwork package, version `r packageVersion("DescTools")` of the DescTools package, 
 
 ## Study Overview / Introduction  
   
@@ -113,8 +115,43 @@ small_data <- raw_data |>
 
 *In this section, include how you will describe your sample (e.g., Table 1, contingency tables, plots, ect.). You must include some type of descriptive statistics for all 3 variables you will be using. You may describe additional variables in the dataset if you wish.*
 
-I will describe my sample using a Table 1 to show the distributions of age, political party, and beliefs of gender differences. Additionally, I will provide histograms of the distribution of each of the variables. 
+I will describe my sample using a Table 1 to show the distributions of age, political party, and beliefs of gender differences. Additionally, I will provide histograms of the distribution of each of the variables. Finally, I will provide contingency tables for combinations of all three variables. 
+  
+### 2.2 Analysis Plan for Aim 1  
 
+*Describe analysis methods specific to Aim 1. Repeat for however many aims you have.*
+
+*Aim 1*: Determine whether political party is associated with beliefs about gender differences.  
+  
+(1) Chi-squared test-- computes the unadjusted association. Tests whether political party is independent of beliefs about gender differences.  
+(2) Logistic regression-- quantifies the unadjusted association. Computes the odds ratio for Republicans vs. Democrats attributing gender differences to biology (as opposed to societal factors).  
+  
+(3) CMH test-- tests the age-adjusted association. Tests whether the association between party and beliefs persists after stratifying by age.  
+  
+(4) Breslow-Day test-- tests whether a common odds ratio is appropriate. Tests whether the association between party and gender differences differs across the age categories.  
+  
+  
+### 2.3 Assumptions  
+
+*List assumptions by aim or if they are the same regardless of aim (e.g. executing all of the same aims with a different sample or outcome variable). State if and how you plan on testing assumptions and what alternative strategies you will use (if any) should the assumptions not hold.*
+
+Generally, we would assume linearity for logistic regression, but because we are testing categorical variables, this assumption does not need to hold. We will also check that all expected cell counts are sufficiently large (>5) to use the chi-square approximation. 
+  
+### 2.4 Missing Data  
+  
+*Describe how missing data arises and any a priori expectation of whether missingness is informative. Describe how missing data will be handled (you can always handle it in this class by removal of the observations with missingness and do not need to justify that choice).*
+
+Removed NA values: Missing data coded as NA arises from web blanks in the survey for the age and political party category. For the DIFF2_d_W154 responses, participants were only asked this question if they indicated that men and women were basically different in at least one of the five areas covered by the preceding question (DIFF1A-E). Consequently, some missing values represent people who were not asked this question to begin with. These rows were removed before analysis.  
+
+Removed values coded as 99: From the provided CodeBook, those who "Refused" to report age are coded as 99; those who "Don't know/Refused/Web blank" to the question "Thinking specifically about the differences between men and women when it comes to how they express their feelings, what do you think these differences are based on?" are coded as 99; and those who "Refused" to report political party are coded as 99$^2$. 
+
+Is missingness informative? Can I make a graphic that shows a Table 1 for individuals who had at least 1 missing value, and compare it with the Table 1 previously? 
+
+## Results  
+
+*Key findings should be presented with tables and/or figures and a brief interpretation of each. You can also include any numeric results that do not fit within a table or figure. Examples below. You may also organize this section by aim, to match what was done in the methods section.*
+  
+### 3.1 Table 1: Descriptive Statistics of the Sample 
 ```{r, echo=FALSE}
 ## Table 1
 table_one <- small_data |> 
@@ -137,6 +174,10 @@ table_one <- small_data |>
 
 table_one
 ```
+
+Interpretation of results from Table 1.  
+  
+### 3.2 Figure 1: Title of Figure 1  
 
 ```{r}
 ## Age distribution
@@ -191,47 +232,122 @@ figure_one <- (p1 + p2 + p3) +
 figure_one
 ```
 
-  
-### 2.2 Analysis Plan for Aim 1  
+```{r, echo=FALSE, results='hide'}
+## Contingency tables
+## Political party vs. gender belief
+party_belief <- table(
+  small_data$party,
+  small_data$belief
+)
 
-*Describe analysis methods specific to Aim 1. Repeat for however many aims you have.*
+party_belief
 
-*Aim 1*: 
-  
-### 2.3 Assumptions  
+## Gender belief vs. age
+belief_age <- table(
+  small_data$belief,
+  small_data$age
+)
 
-*List assumptions by aim or if they are the same regardless of aim (e.g. executing all of the same aims with a different sample or outcome variable). State if and how you plan on testing assumptions and what alternative strategies you will use (if any) should the assumptions not hold.*
-  
-### 2.4 Missing Data  
-  
-*Describe how missing data arises and any a priori expectation of whether missingness is informative. Describe how missing data will be handled (you can always handle it in this class by removal of the observations with missingness and do not need to justify that choice).*
+belief_age
 
-Removed NA values: Missing data coded as NA arises from web blanks in the survey for the age and political party category. For the DIFF2_d_W154 responses, participants were only asked this question if they indicated that men and women were basically different in at least one of the five areas covered by the preceding question (DIFF1A-E). Consequently, some missing values represent people who were not asked this question to begin with. These rows were removed before analysis.  
+## Age vs. political party
+age_party <- table(
+  small_data$age,
+  small_data$party
+)
 
-Removed values coded as 99: From the provided CodeBook, those who "Refused" to report age are coded as 99; those who "Don't know/Refused/Web blank" to the question "Thinking specifically about the differences between men and women when it comes to how they express their feelings, what do you think these differences are based on?" are coded as 99; and those who "Refused" to report political party are coded as 99$^2$. 
-
-Is missingness informative? Can I make a graphic that shows a Table 1 for individuals who had at least 1 missing value, and compare it with the Table 1 previously? 
-
-## Results  
-
-*Key findings should be presented with tables and/or figures and a brief interpretation of each. You can also include any numeric results that do not fit within a table or figure. Examples below. You may also organize this section by aim, to match what was done in the methods section.*
-  
-### 3.1 Table 1: Descriptive Statistics of the Sample 
-```{r, echo = FALSE}
-## Table 1
+age_party
 ```
-Interpretation of results from Table 1.  
-  
-### 3.2 Figure 1: Title of Figure 1  
-```{r, echo = FALSE}
-## Figure 1
-```
+
 Interpretation of results from Figure 1.  
   
 ### 3.3 Results from (Name of Statistical Test)  
 *Results and interpretation of test(s) for this section. Repeat any/all of these sections as needed…*
 
+**$X^2$-Test**
+
+For the $X^2$-test hypotheses are:  
+- $H_0$: Political party and beliefs about gender differences are independent.  
+- $H_A$: Political party and beliefs about gender differences are associated.  
   
+```{r, echo=FALSE, results='hide'}
+## Chi-square test
+chisq.test(party_belief)
+
+## Checking expected cell counts, all >5
+chisq.test(party_belief)$expected
+```
+  
+The $X^2$-statistic is 112.04, with 1 degree of freedom and p-value < $2.2e-16$. We therefore reject the null hypotheses-- there is evidence of an associate between political party and beliefs about gender differences. All expected cell counts are sufficiently large (>5). 
+  
+**Logistic Regression**  
+  
+```{r, warning=FALSE, echo=FALSE, results='hide'}
+model1 <- glm(
+  belief ~ party,
+  data = small_data,
+  family = binomial
+)
+
+summary(model1)
+
+## Odds ratio
+exp(coef(model1))
+
+## 95% confidence interval
+exp(confint(model1))
+```
+The summary of our logistic regression reports the p-value for the interaction between political party and gender beliefs as $<2e-16$.  
+  
+The odds ratio is 2.634, which means that Republicans have twice the odds of attributing differences in how men and women express their feelings to biological differences when compared to Democrats.  
+  
+The 95% CI for the intercept is [0.41, 0.53], and the 95% CI for the interaction term (partyRepublican) is [2.2, 3.16].   
+  
+**Cochran-Manel-Haesel (CMH) Test**  
+  
+This test will answer the question: does the association between political party and beliefs about gender differences (biological vs. societal) persist after controlling for age? 
+
+$H_0$: There is no association between political party and beliefs about gender differences after controlling for age.  
+$H_A$: There is an association between political party and beliefs about gender differences after controlling for age.  
+  
+  
+```{r, echo=FALSE, results='hide'}
+## Creating a 2 x 2 x 4 contingency table
+party_belief_age <- xtabs(
+  ~ party + belief + age,
+  data = small_data
+)
+
+party_belief_age
+
+## CMH Test
+cmh_test <- mantelhaen.test(party_belief_age)
+
+cmh_test
+```
+The p-value for th eCMH test is less than $2.2e-16$ < alpha = 0.05. We therefore reject the null hypothesis-- there is sufficient evidence to support an association between politicaly party and beliefs about gender differences after controlling for age.  
+  
+The common odds ratio reported from the CMH test is 2.59.  
+  
+**Breslow-Day Test**  
+  
+Th Breslow-Day Test will answer the question: does the association between political party and beliefs about gender differences differ across age categories?  
+  
+$H_0$: The odds ratios are equal across all age categories.  
+$H_A$: At least one age category has a different odds ratio.  
+  
+  
+```{r, echo=FALSE, results='hide'}
+bd_test <- BreslowDayTest(
+  party_belief_age,
+  correct = TRUE
+)
+
+bd_test
+```
+The Breslow-Day Test has a $X^2$-value of 1.57, df = 3, and p-value = 0.666 > alpha = 0.05. We therefore reject the null hypothesis-- there is insufficient evidence that the odds ratios differ across age groups. It is therefore reasonable to report a common odds ratio and its associated 95% confidence interval.  
+  
+
 ## Discussion  
   
 ### 4.1 Main Takeaways 
