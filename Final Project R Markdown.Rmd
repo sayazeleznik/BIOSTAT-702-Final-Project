@@ -524,7 +524,7 @@ The analyses identified a statistically significant association between politica
   
 Several limitations should be considered when interpreting these findings. First, the outcome variable was collected through a conditional follow-up question, meaning that only respondents who indicated differences between men and women in at least one of the five preceding areas were eligible to answer.$^3$ As a result, the study population may not represent all respondents to the original survey, and the findings should be interpreted within the context of this selection process. Second, age was categorized into four broad groups, which may obscure variation in beliefs among individuals within the same age category. Finally, the analyses used conventional unweighted statistical procedures and did not explicitly account for the survey's complex design features. The estimates and statistical tests therefore may not fully reflect the nationally representative sampling structure of the Pew Research Center. 
   
-### Future Research Directions  
+### 4.3 Future Research Directions  
     
 Future research could extend this analysis by examining whether political party lean is associated with beliefs about other dimensions of gender differences, including physical abilities, parenting, and workplace characteristics. Additionally, incorporating respondents' gender, educational attainment, and geographic region may provide further insight into demographic differences in these beliefs. Future analyses could also incorporate survey weights and statistical procedures adjusted to the survey design. 
   
@@ -532,7 +532,7 @@ Future research could extend this analysis by examining whether political party 
   
 I would ask collaborators whether the distinction between biological differences and societal expectations adequately captures the range of beliefs respondents may hold regarding differences between men and women in emotional expression. Additionally, I would want to clarify how the conditional administration of the follow-up question should influence and interpretation and generalizability of the findings, particularly when considering respondents who were not eligible to answer the question.  
   
-### Project Reflection  
+### 4.5 Project Reflection  
   
 In this project, I found that the criteria for when/how to perform each of the statistical tests very helpful, often reviewing and making cheat sheets for each of the required analyses. I liked that each test built on the next to identify (or rule out) associations, and can be used in this sequence for real world analyses. I found that keeping terminology consistent and creating clean tables and figures the most challenging, often referring back to R help and internet resources. If I had more time and resources, I would liked to have explored the other beliefs about gender differences (physical abilities, parenting, and workplace characteristics) and see if any of these could be explained by age, or if the same patterns were identified for all characteristics. Additionally, I would have liked to conduct a more thorough analysis of the missing data, looking at individuals who refused a response in each category, and the structural missingness of the survey design. This project has influenced my understanding of simple categorical variable regression analyses and its application to real world research by putting the pieces together of how each statistical test can be used in sequence to identify and explore hypotheses.  
 
