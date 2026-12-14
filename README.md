@@ -1,6 +1,6 @@
 # BIOSTAT-702-Final-Project  
 ## Project's purpose  
-The goal of this project is to use descriptive statistics, chi-square tests, logistic regression, Cochran-Mantel-Haesel (CMH) tests, and Breslow-Day tests to examine the association between political party affiliation (Democrat vs. Republican) and belief on differences in emotional expression between men and women (societal expectations vs. biological factors) while controlling for age. 
+The goal of this project is to use descriptive statistics, chi-square tests, logistic regression, Cochran-Mantel-Haesel (CMH) tests, and Breslow-Day tests to examine the association between political party lean (Democrat vs. Republican) and belief on differences in emotional expression between men and women (societal expectations vs. biological factors) while controlling for age. 
 
 ## Data  
 Data is taken from Pew Research Center, Wave 154: https://www.pewresearch.org/dataset/american-trends-panel-wave-154/.  
