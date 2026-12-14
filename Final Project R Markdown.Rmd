@@ -37,7 +37,7 @@ For this project, I used `r R.version.string`, version `r packageVersion("dplyr"
   
 ### 1.1 Background / Study Population  
 
-The Pew Research Center conducted a nationally representative survey between September 3rd and 15th, 2024, examining Americans' perceptions of men and masculinity. The report found that Americans generally perceive differences between men and women across several aspects of life, although opinions differ regarding whether these differences are attributable to biological factors of societal expectations. Women and Democrats were more likely to attribute these differences to societal expectations, while men and Republicans were more likely to cite biological differences. These findings motivate an investigation into whether political party lean is independent of beliefs about the underlying reasons for differences in how men and women express their feelings, and whether this associations holds after controlling for age.$^1$  
+The Pew Research Center conducted a nationally representative survey between September 3rd and 15th, 2024, examining Americans' perceptions of men and masculinity. The report found that Americans generally perceive differences between men and women across several aspects of life, although opinions differ regarding whether these differences are attributable to biological factors or societal expectations. Women and Democrats were more likely to attribute these differences to societal expectations, while men and Republicans were more likely to cite biological differences. These findings motivate an investigation into whether political party lean is independent of beliefs about the underlying reasons for differences in how men and women express their feelings, and whether this associations holds after controlling for age.$^1$  
   
 ### 1.2 Research Variables  
   
@@ -141,7 +141,7 @@ Finally, because the data originate from a nationally representative survey, the
   
 ### 2.5 Missing Data  
   
-Missing observations arose from both survey nonresponse and questionnaire skip patterns. Responses coded as NA represented missing or unrecorded responses, whereas responses coded as 99 represented refusals or blank responses, depending on the variable*.  
+Missing observations arose from both survey nonresponse and questionnaire skip patterns. Responses coded as NA represented missing or unrecorded responses, whereas responses coded as 99 represented refusals or blank responses, depending on the variable.$^\dagger$  
   
 The outcome variable (DIFF2_d_W154) was administered conditionally; respondents were asked this follow-up question only if they indicated that men and women differed in at least one of the five areas addressed in the preceding question (DIFF1A-E).$^3$ Consequently, some missing outcome values reflect structural missingness rather than refusal or nonresponse.  
   
@@ -149,7 +149,7 @@ Respondents with missing or refused responses in any of the three study variable
   
 While these comparisons may identify differences in observed characteristics between respondents included and excluded from the analysis, they cannot establish the underlying missing-data mechanism. In particular, the possibility of informative missingness resulting from the survey's conditional question structure should be considered when interpreting the findings. 
 
-*From the provided CodeBook, those who "Refused" to report age are coded as 99; those who "Don't know/Refused/Web blank" to the question "Thinking specifically about the differences between men and women when it comes to how they express their feelings, what do you think these differences are based on?" are coded as 99; and those who "Refused" to report political party lean are coded as 99.$^2$  
+$^\dagger$From the provided CodeBook, those who "Refused" to report age are coded as 99; those who "Don't know/Refused/Web blank" to the question "Thinking specifically about the differences between men and women when it comes to how they express their feelings, what do you think these differences are based on?" are coded as 99; and those who "Refused" to report political party lean are coded as 99.$^2$  
   
 ## Results  
   
@@ -472,7 +472,7 @@ exp(coef(model1))
 exp(confint(model1))
 ```
 
-Logistic regression identified a statistically significant association between political party lean and beliefs about the underlying reasons for differences in how men and women express their feelings (p < 2e-16). The estimated odds ratio was 2.634 (95% CI: [2.20, 3.16]), indicating that leaning Republicans had approximately 2.63 times the odds of attributing these differences to biological factors rather than societal expectations when compared with leaning Democrats. The confidence interval excludes 1, providing further evidence of an association between political party lean and respondents' beliefs.  
+Logistic regression identified a statistically significant association between political party lean and beliefs about the underlying reasons for differences in how men and women express their feelings (p < 2e-16). The estimated odds ratio was 2.63 (95% CI: [2.20, 3.16]), indicating that leaning Republicans had approximately 2.63 times the odds of attributing these differences to biological factors rather than societal expectations when compared with leaning Democrats. The confidence interval excludes 1, providing further evidence of an association between political party lean and respondents' beliefs.  
   
 ### 3.9 Aim 2: Results from Cochran-Mantel-Haesel (CMH) Test  
   
