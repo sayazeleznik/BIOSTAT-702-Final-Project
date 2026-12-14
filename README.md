@@ -28,7 +28,7 @@ This repository contains the following files:
 
 
 ## Reproducibility  
-For this project, I used `r R.version.string`, version `r packageVersion("dplyr")` of the dplyr package, version `r packageVersion("tidyverse")` of the tidyverse package, version `r packageVersion("gtsummary")` of the gtsummary package, version `r packageVersion("ggplot2")` of the ggplot2 package, version `r packageVersion("patchwork")` of the patchwork package, and version `r packageVersion("DescTools")` of the DescTools package.  
+For this project, I used R version 4.5.1 (2025-06-13 ucrt), version 1.2.1 of the dplyr package, version 2.0.0 of the tidyverse package, version 2.6.1 of the gtsummary package, version 4.0.3 of the ggplot2 package, version 1.3.2 of the patchwork package, and version 0.99.60 of the DescTools package.  
 
 ## Author & Date
 Saya Zeleznik. December 14th, 2026. 
