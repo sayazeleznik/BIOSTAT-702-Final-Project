@@ -29,7 +29,8 @@ This repository contains the following files:
 
 ## Reproducibility  
 For this project, I used R version 4.5.1 (2025-06-13 ucrt), version 1.2.1 of the dplyr package, version 2.0.0 of the tidyverse package, version 2.6.1 of the gtsummary package, version 4.0.3 of the ggplot2 package, version 1.3.2 of the patchwork package, and version 0.99.60 of the DescTools package.  
-To access the files, clone or download this repository from GitHub, open the `BIOSTAT-702-Final-Project` project in RStudio, ensure that `ATP 154.csv` and `Final Project R Markdown.Rmd` are located in the project directory, install/update any packages that are necessary, open `Final Project R Markdown.Rmd` in RStudio, select "Knit" to generate the Word report.
-
+  
+To access the files, clone or download this repository from GitHub, open the `BIOSTAT-702-Final-Project` project in RStudio, ensure that `ATP 154.csv` and `Final Project R Markdown.Rmd` are located in the project directory, install/update any packages that are necessary, open `Final Project R Markdown.Rmd` in RStudio, select "Knit" to generate the Word report.  
+  
 ## Author & Date
 Saya Zeleznik. December 14th, 2026. 
