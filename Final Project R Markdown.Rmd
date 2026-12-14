@@ -62,10 +62,6 @@ The Pew Research Center conducted a nationally representative survey between Sep
 ## Statistical Methods  
 
 *Every analysis step should refer back to an aim/objective.*
-
-**Aim 1 & 2**: In order to analyze the data effectively, I will remove invalid data points, including missing data and individuals who refused to respond or left the answer blank. From the provided CodeBook, those who "Refused" to report age are coded as 99; those who "Don't know/Refused/Web blank" to the question "Thinking psecifically about the differences between men and women when it comes to how they express their feelings, what do you think these differences are based on?" are coded as 99; and those who "Refused" to report political party are coded as 99$^2$.  
-  
-**Aim 2**: I factor
   
 ```{r, echo=FALSE}
 ## Reading in data
@@ -129,23 +125,21 @@ The study population will be described using a summary table presenting the numb
 
 *Describe analysis methods specific to Aim 1. Repeat for however many aims you have.*
 
-*Aim 1*: Determine whether political party is associated with beliefs about gender differences and if these differences, if any, hold after adjusting for age.
+*Aim 1*: Determine whether political party is associated with beliefs about gender differences and if these differences, if any, hold after adjusting for age.  
   
-(1) Chi-squared test-- computes the unadjusted association. Tests whether political party is independent of beliefs about gender differences usinga contingency table comparing political party and gender difference belief.  
-(2) Logistic regression-- quantifies the unadjusted association. Computes the odds ratio for Republicans vs. Democrats attributing gender differences to biology (as opposed to societal factors).  
-(3) CMH test-- tests the age-adjusted association. Tests whether the association between party and beliefs persists after stratifying by age.  
-(4) Breslow-Day test-- tests whether a common odds ratio is appropriate. Tests whether the association between party and gender differences differs across the age categories.  
+Associations between political party affiliation and beliefs about the reasons for differences in emotional expression will be evaluated using chi-square tests of independence and binary logistic regression. The chi-square test will be used to assess whether political party and beliefs are statistically associated. Logistic regression will be used to quantify this association by estimating the odds ratio and corresponding 95% confidence interval for attributing gender differences to biological factors among Republicans relative to Democrats.
+
+All statistial analyses will be conducted in R using a significance level of $\alpha$ = 0.05. 
   
 ### 2.3 Analysis Plan for Aim 2
 
-**Aim 2**: Determine whether political party is associated with beliefs about gender differences and if these differences, if any, hold after adjusting for age.
+**Aim 2**: Determine whether political party is associated with beliefs about gender differences and if these differences, if any, hold after adjusting for age.  
   
-(1) Create categorical variable "GEN_Z" that represents individuals aged 18-29 for the year 2024$^3$ and variable "GEN_YXBOOMER" that represents all older individuals.  
-(2) Chi-squared test-- computes the unadjusted association. Tests whether political party is independent of beliefs about gender differences usinga contingency table comparing political party and gender difference belief.    
-(3) Logistic regression-- quantifies the unadjusted association. Computes the odds ratio for Republicans vs. Democrats attributing gender differences to biology (as opposed to societal factors).  
-(4) CMH test-- tests the age-adjusted association. Tests whether the association between party and beliefs persists after stratifying by age.  
-(5) Breslow-Day test-- tests whether a common odds ratio is appropriate. Tests whether the association between party and gender differences differs across the age categories.  
+To evaluate whether this association holds after accounting for age, a Cochran-Mantel-Haenszel (CMH) test will be performed using a 2 × 2 × 4 contingency table, stratified by the four age categories. The CMH test will be used to assess the age-adjusted association and estimate a common odds ratio across age strata.  
+  
+The Breslow-Day test will then be conducted to evaluate the homogeneity of the stratum-specific odds ratios. This test will assess whether the association between political party and beliefs differ across age categories. If there is insufficient evidence of heterogeneity, the common odds ratio from the CMH analysis will be considered appropriate to report. Otherwise, age-specific odds ratios will be reported. 
 
+All statistial analyses will be conducted in R using a significance level of $\alpha$ = 0.05. 
   
 ### 2.4 Assumptions  
 
@@ -203,7 +197,7 @@ table_one <- small_data |>
 table_one
 ```
 
-From Table 1, we see that a total of 2,041 participants provided responses. Of these, the age category "30-49" was most represented with 44% of the total survey population, and the age category "65+" was the least represented with 14% of the total survey population. We also see that 53% of respondents identified as democrat, and 47% identified as republican, with 57% believing that societal differences are responsible for the differences in how men and women express their feelings, and 43% believing that these differences are biological. 
+From Table 1, we see that a total of 2,041 participants provided responses. Of these, the age category "30-49" was most represented with 44% of the total survey population, and the age category "65+" was the least represented with 14% of the total survey population. We also see that 53% of respondents identified as democrat, and 47% identified as republican, with 57% believing that societal differences are responsible for the differences in how men and women express their feelings, and 43% believing that these differences are biological.
   
 ### 3.2 Table 2: Descriptive Statistics of Population Missing & Refused Responses
 
@@ -228,7 +222,45 @@ missing_data <- raw_data |>
       is.na(F_PARTYLN_FINAL) | 
       F_AGECAT == 99 |
       DIFF2_d_W154 == 99 | 
-      F_PARTYLN_FINAL == 99
+      F_PARTYLN_FINAL == 99,
+    
+    ## Factoring age categories
+    age = factor(
+      case_when(
+        is.na(F_AGECAT) | F_AGECAT == 99 ~ "Missing or refused",
+        F_AGECAT == 1 ~ "18-29",
+        F_AGECAT == 2 ~ "30-49",
+        F_AGECAT == 3 ~ "50-64",
+        F_AGECAT == 4 ~ "65+"
+      ),
+      levels = c(
+        "18-29", "30-49", "50-64", "65+", "Missing or refused"
+      )
+    ),
+    
+    ## Factoring political party
+    party = factor(
+      case_when(
+        is.na(F_PARTYLN_FINAL) | F_PARTYLN_FINAL == 99 ~ "Missing or refused",
+        F_PARTYLN_FINAL == 2 ~ "Democrat",
+        F_PARTYLN_FINAL == 1 ~ "Republican"
+      ),
+      levels = c(
+        "Democrat", "Republican", "Missing or refused"
+      )
+    ),
+    
+    ## Factoring beliefs about emotional expression
+    belief = factor(
+      case_when(
+        is.na(DIFF2_d_W154) | DIFF2_d_W154 == 99 ~ "Missing or refused",
+        DIFF2_d_W154 == 2 ~ "Societal",
+        DIFF2_d_W154 == 1 ~ "Biological"
+      ),
+      levels = c(
+        "Societal", "Biological", "Missing or refused"
+      )
+    )
   ) 
 ```
 
@@ -243,10 +275,20 @@ all_missing_table <- missing_data |>
                  "At least one response missing or refused")
     )
   ) |> 
-  select(all_missing, F_AGECAT, F_PARTYLN_FINAL, DIFF2_d_W154) |> 
+  select(all_missing, age, party, belief) |> 
   tbl_summary(
     by = all_missing,
+    
+    ## Frequency and percentage
     statistic = all_categorical() ~ "{n} ({p}%)",
+    
+    ## Variable labels
+    label = list(
+      age ~ "Age",
+      party ~ "Political Party",
+      belief ~ "Beliefs About Emotional Expression"
+    ),
+    
     missing = "no"
   ) |> 
   modify_header(label ~ "**Missing & Refusal Characteristic**") |> 
@@ -255,7 +297,7 @@ all_missing_table <- missing_data |>
 all_missing_table
 ```
 
-Interpretation of Table 2. 
+From Table 2, we see that in the age category, the group "30-49" is still the most represented with 35% of the missing responses, but make up a smaller overall proportion of the incomplete response group. In this category we also see that those "65+" comprise 24% of the incomplete response group and only 14% of the complete response group. This suggests that incomplete responses may be more common among older respondents. Missingness was particularly concentrated in the political party affiliation category with 94% of the respondents in the incomplete response group listed as having missing or refused political party responses. This suggests that unavailable political party information was a major contributor to exclusion from the primary analysis. 
 
 ### 3.3 Figure 1: Descriptive Statistics of the Sample   
 
@@ -315,6 +357,61 @@ figure_one
 
 From Figure 1, we see that political party identification is roughly split between Democrat and Republican, while participants seemed to lean towards societal expectations to explain the differences between men and women expressing their feelings. Additionally, we see that the age gropu "30-49" is the most represented, while age group "65+" is the least represented. These findings corroborate what we saw from Table 1. 
 
+### 3.4 Table 3. Political Party & Beliefs About Gender Differences 
+
+```{r}
+party_belief_table <- tbl_cross(
+  data = small_data,
+  row = party,
+  col = belief,
+  percent = "row"
+) |>
+  modify_header(
+    label ~ "**Political Party**"
+  )
+
+party_belief_table
+```
+In Table 3, we compare complete responses between the political party affiliation category and the beliefs about emotional expression category. We see that a majority of Democrats believe that societal expectations are responsible for the differences in how men and women express their feelings, while a majority of Republicans believe that these differences are due to biology.  
+
+### 3.5 Table 4. Age Category & Beliefs About Gender Differences 
+
+```{r}
+belief_age_table <- tbl_cross(
+  data = small_data,
+  row = age,
+  col = belief,
+  percent = "row"
+) |>
+  modify_header(
+    label ~ "**Age Category**"
+  )
+
+belief_age_table
+```
+
+In Table 4, we compare complete responses between the age category and the beliefs about emotional expression category. Responses between the older age categories (50-64 and 65+) were roughly even, with 48% citing societal expectations and 52% citing biological factors to explain the difference in emotional expression between men and women for both groups. The largest disparity occurred in the 18-29 group, with 71% of complete responses citing societal expectations and only 39% citing biological factors. 
+
+### 3.6 Table 5. Age Category & Political Party Affiliation
+
+```{r}
+age_party_table <- tbl_cross(
+  data = small_data,
+  row = age,
+  col = party,
+  percent = "row"
+) |>
+  modify_header(
+    label ~ "**Age Category**"
+  )
+
+age_party_table
+```
+In Table 5, we compare complete responses between the age category and the political party affiliation category. For the older age groups (30-49, 50-64, and 65+) we see that political party affiliation is roughly split between Democrat and Republican, with each group only deviating a maximum of $\pm3$% from 50%. The largest disparity is in the 18-29 group, with 59% percent of complete responses identifying as Democrat and only 41% identifying as Republican. 
+  
+### 3.5 Results from $X^2$-Test  
+  
+  
 ```{r, echo=FALSE, results='hide'}
 ## Contingency tables
 ## Political party vs. gender belief
@@ -341,13 +438,7 @@ age_party <- table(
 
 age_party
 ```
-### 3.4 Contingency Tables 
 
-
-  
-### 3.5 Results from $X^2$-Test  
-  
-*Results and interpretation of test(s) for this section. Repeat any/all of these sections as needed…*
 
 $H_0$: Political party and beliefs about gender differences are independent.  
 $H_A$: Political party and beliefs about gender differences are associated.  
@@ -365,6 +456,11 @@ chisq.test(party_belief)$expected
 The chi-square test indicated a statistically significant association between political party and beliefs about the underlying reasons for differences in how men and women express their feelings ($\chi^2$ = 112.04, p < 2.2e-16). We therefore reject the null hypothesis of independence and conclude that political party is associated with participants' beliefs.  
   
 ### 3.6 Results from Logistic Regression  
+  
+| **Component** | **Definition** | 
+| :--- | :--- | 
+| Reference party | Democrat |
+| Reference outcome | Societal expectations |
   
 ```{r, warning=FALSE, message=FALSE, echo=FALSE, results='hide'}
 model1 <- glm(
@@ -387,9 +483,11 @@ The odds ratio is 2.634, which means that Republicans have twice the odds of att
   
 The 95% CI for the intercept is [0.41, 0.53], and the 95% CI for the interaction term (partyRepublican) is [2.2, 3.16].   
 
-Logistic regression indicates a statistically significant 
+Logistic regression indicates a statistically significant. 
+
+Logistic regression identified a statistically significant association between political party affiliation and beliefs about the underlying reasons for differences in how men and women express their feelings (p < 2e-16). The estimated odds ratio was 2.634 (95% CI: [2.20, 3.16]), indicating that Republicans had approximately 2.63 times the odds of attributing these differences to biological factors rather than societal expectations when compared with Democrats. The confidence interval excludes 1, providing further evidence of an association between political party and respondents' beliefs. 
   
-### 3.7 Results from Cochran-Manel-Haesel (CMH) Test  
+### 3.7 Results from Cochran-Mantel-Haesel (CMH) Test  
   
 $H_0$: There is no association between political party and beliefs about gender differences after controlling for age.  
 $H_A$: There is an association between political party and beliefs about gender differences after controlling for age.  
