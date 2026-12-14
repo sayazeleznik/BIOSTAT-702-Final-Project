@@ -22,7 +22,11 @@ This repository contains the following files:
 ## Variables
 | **Column Name** | **Definition** | **Values** | **Labels** | 
 | :--- | :--- | :--- | :--- |
-| F_AGECAT | Age category | 1, 2, 3, 4, 99 | 18-29, 30-49, 50-64, 65+, Refused |
+| F_AGECAT | Age category | 1 | 18-29 |
+| | | 2 | 30-49 | 
+| | | 3 | 50-64 |
+| | | 4 | 65+ |
+| | | 99 | Refused | 
 | F_PARTYLN_FINAL | Party lean | 1, 2, 99 | The Republican Party, The Democratic Party, Refused |
 | DIFF2_d_W154 | Thinking specifically about the differences between men and women when it comes to how they express their feelings, what do you think these differences are based on? | 1, 2, 99 | Mostly based on biological differences between men and women, Mostly based on different expectations society has for men and women, Don't know/Refused/Web blank | 
 
